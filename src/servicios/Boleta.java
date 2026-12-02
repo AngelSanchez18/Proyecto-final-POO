@@ -5,7 +5,8 @@ import java.util.OptionalDouble;
 import personas.Estudiante;
 
 /** Copia de los resultados de un alumno en un ciclo; no cambia al registrar otras notas. */
-public final class Boleta {
+// INTERFAZ: implementa Imprimible. ENCAPSULACIÓN: clase final e inmutable, por eso sus atributos son private.
+public final class Boleta implements Imprimible{
     private final int idCiclo;
     private final int anioEscolar;
     private final String nombreEstudiante;
@@ -49,6 +50,11 @@ public final class Boleta {
     public Turno getTurno() { return turno; }
     public List<Calificacion> getCalificaciones() { return calificaciones; }
 
+    @Override
+    public String formatearImpresion() {
+        return toString();
+    }
+    
     @Override
     public String toString() {
         StringBuilder texto = new StringBuilder("BOLETA - Ciclo " + anioEscolar + "-" + (anioEscolar + 1)

@@ -1,6 +1,8 @@
 package servicios;
 
+/** Curso que se imparte en un grupo; puede ser una materia curricular o un taller. */
 // CLASE ABSTRACTA: Define estructura común y obliga a las subclases a detallar su tipo de curso.
+// ENCAPSULACIÓN: atributos protected, accesibles solo mediante getters y setters.
 public abstract class Curso {
     private int id;
     private String nombre;
@@ -18,6 +20,13 @@ public abstract class Curso {
         this.nombre = nombre;
         this.capacidad = capacidad;
     }
+
+    /**
+     * Describe el curso según su tipo.
+     *
+     * @return descripción del curso
+     */
+    // POLIMORFISMO: Materia y Taller sobreescriben este método con comportamiento propio.
 
     public abstract String describirCurso();
 
@@ -48,6 +57,7 @@ public abstract class Curso {
         this.capacidad = capacidad;
     }
 
+    /** Impide modificar el curso cuando su ciclo termina. */
     public void bloquear() {
         bloqueado = true;
     }

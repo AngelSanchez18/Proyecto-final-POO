@@ -4,6 +4,8 @@ import java.util.Objects;
 import personas.Docente;
 
 /** Resultado inmutable: conserva el curso y el maestro al momento de calificar. */
+// DEPENDENCIA: usa Curso y Docente solo para copiar sus datos; no guarda referencias a ellos.
+// ENCAPSULACIÓN: clase final e inmutable, por eso sus atributos son private.
 public final class Calificacion {
     private final int idCurso;
     private final String nombreCurso;
