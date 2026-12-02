@@ -20,6 +20,10 @@ Este sistema resuelve esa problemática mediante una aplicación desarrollada en
   alumnos, asignaciones, calificaciones, estado y boletas finales.
 * Archivo de prueba `datos/ciclo-2026-prueba.json` con dos grupos matutinos y dos vespertinos.
 * Estado del ciclo con `EstadoCiclo.CURSO` y `EstadoCiclo.TERMINADO`; cierre definitivo desde el menú.
+* Actualización de datos de contacto de alumnos y maestros (opciones 12 y 13).
+* Retiro de un alumno de su grupo (opción 14) y **baja lógica** de alumnos y maestros (opciones 15 y 16).
+* Tutores vinculados a cada alumno (opción 17).
+* Fichas de personas y documentos impresos con **polimorfismo** (opciones 18 y 19): boleta y constancia de estudios mediante la interfaz `Imprimible`.
 
 ### Organización y reglas
 `App` mantiene un departamento y el historial de ciclos. Cada `ciclo.Ciclo` administra sus
@@ -54,6 +58,20 @@ Los cursos pendientes aparecen sin nota y no participan en el promedio. Las bole
 copias inmutables: una boleta ya emitida no cambia al registrar nuevas calificaciones.
 El maestro de un resultado registrado se conserva aunque después se reasigne el curso.
 
+### Bajas, actualizaciones y documentos
+Se eligió **baja lógica** (`Persona.activo`) en lugar de borrar registros, porque las boletas y
+calificaciones de un ciclo deben conservar a quién cursó y quién impartió cada curso.
+* **Retirar** a un alumno (opción 14) corrige una inscripción equivocada: libera el cupo y borra sus
+  calificaciones de ese ciclo.
+* **Dar de baja** a un alumno (opción 15) conserva su grupo, sus notas y su boleta, pero ya no admite
+  calificaciones, constancia ni reinscripción.
+* Un maestro dado de baja (opción 16) sigue en el catálogo y en las boletas ya emitidas, pero no se le
+  pueden asignar cursos nuevos.
+* La constancia de estudios solo se emite a alumnos activos. Con un ciclo terminado no se permiten
+  retiros, bajas, actualizaciones ni tutores nuevos.
+* Los archivos JSON guardan las bajas y los tutores; un archivo anterior sin esos datos se carga con
+  todas las personas activas.
+
 ---
 **Los cambios se realizan en memoria: usa la opción 10 para guardarlos antes de salir.**
 La opción 11 carga un JSON y lo selecciona para trabajar. Si su año o ID ya existe en la sesión,
@@ -63,7 +81,10 @@ Los planes iniciales de `App.crearCiclo` son ejemplos editables, no un plan ofic
 ---
 
 ## Diagrama de Clases UML
-*insertar imagen*
+![Diagrama de clases UML](Documentacion/UML_POO_true.png)
+
+El código fuente del diagrama está en `Documentacion/UML_POO.puml` (PlantUML). Si se modifican las
+clases, se regenera la imagen a partir de ese archivo.
 ---
 
 ## Instrucciones de Compilación y Ejecución
