@@ -4,9 +4,10 @@ import java.util.List;
 import java.util.HashSet;
 import java.util.Set;
 
+// AGREGACIÓN: los cursos se crean fuera del plan y este solo los reúne.
 public class ProgramaEducativo {
-    private final int grado;
-    private final List<Curso> cursos;
+    protected final int grado;
+    protected final List<Curso> cursos;
 
     public ProgramaEducativo(int grado, List<? extends Curso> cursos) {
         if (grado < 1 || grado > 3) {
@@ -29,6 +30,11 @@ public class ProgramaEducativo {
         return grado;
     }
 
+    /**
+     * Busca un curso del plan por su ID.
+     *
+     * @throws IllegalArgumentException si el curso no pertenece al plan
+     */
     public Curso buscarCurso(int idCurso) {
         return cursos.stream().filter(curso -> curso.getId() == idCurso).findFirst()
                 .orElseThrow(() -> new IllegalArgumentException("El curso no pertenece al plan de estudios."));

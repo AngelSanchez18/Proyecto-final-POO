@@ -24,7 +24,10 @@ public class App {
                         + " | 1. Agregar maestro | 2. Inscribir alumno | 3. Asignar maestro"
                         + "\n4. Calificar | 5. Boleta | 6. Consultar grupos y maestros"
                         + "\n7. Nuevo ciclo | 8. Seleccionar ciclo | 9. Terminar ciclo"
-                        + "\n10. Guardar ciclo JSON | 11. Cargar ciclo JSON | 0. Salir");
+                        + "\n10. Guardar ciclo JSON | 11. Cargar ciclo JSON | 0. Salir"
+                        + "\n12. Actualizar contacto de alumno | 13. Actualizar contacto de maestro"
+                        + "\n14. Retirar alumno del grupo | 15. Dar de baja alumno | 16. Dar de baja maestro"
+                        + "\n17. Agregar tutor a alumno | 18. Fichas de personas | 19. Boleta y constancia");
                 try {
                     int opcion = numero(entrada, "Opcion");
                     switch (opcion) {
@@ -67,14 +70,17 @@ public class App {
                                         + g.getLetra() + " | " + g.getTurno()
                                         + " | Alumnos: " + g.consultarEstudiantes().size());
                                 for (Curso c : g.getProgramaEducativo().getCursos()) {
-                                    System.out.println("  Curso " + c.getId() + ": " + c.getNombre());
+                                    // POLIMORFISMO: c es un Curso; cada objeto responde segun sea Materia o Taller.
+                                    System.out.println("  Curso " + c.getId() + ": " + c.describirCurso());
                                 }
                                 for (Estudiante e : g.consultarEstudiantes()) {
-                                    System.out.println("  Alumno " + e.getId() + ": " + e.getNombre() + " " + e.getApellidos());
+                                    System.out.println("  Alumno " + e.getId() + ": " + e.getNombre() + " "
+                                            + e.getApellidos() + (e.isActivo() ? "" : " [BAJA]"));
                                 }
                             }
                             for (Docente d : departamento.consultarDocentes()) {
-                                System.out.println("Maestro " + d.getId() + ": " + d.getNombre() + " " + d.getApellidos());
+                                System.out.println("Maestro " + d.getId() + ": " + d.getNombre() + " "
+                                        + d.getApellidos() + (d.isActivo() ? "" : " [BAJA]"));
                             }
                             break;
                         case 7:
@@ -113,6 +119,67 @@ public class App {
                             ciclo = cargado;
                             System.out.println("Ciclo cargado correctamente.");
                             break;
+                        case 12: {
+                            int idAlumno = numero(entrada, "ID del alumno");
+                            ciclo.actualizarContactoEstudiante(idAlumno,
+                                    texto(entrada, "Nuevo telefono (10 digitos)"), texto(entrada, "Nueva direccion"));
+                            System.out.println("Datos de contacto actualizados.");
+                            break;
+                        }
+                        case 13: {
+                            int idMaestro = numero(entrada, "ID del maestro");
+                            departamento.actualizarContactoDocente(idMaestro,
+                                    texto(entrada, "Nuevo telefono (10 digitos)"), texto(entrada, "Nueva direccion"));
+                            System.out.println("Datos de contacto actualizados.");
+                            break;
+                        }
+                        case 14: {
+                            ciclo.retirarEstudiante(numero(entrada, "ID del alumno a retirar del grupo"));
+                            System.out.println("Alumno retirado del grupo; su cupo quedo libre.");
+                            break;
+                        }
+                        case 15: {
+                            ciclo.darDeBajaEstudiante(numero(entrada, "ID del alumno a dar de baja"));
+                            System.out.println("Alumno dado de baja. Se conserva su historial.");
+                            break;
+                        }
+                        case 16: {
+                            departamento.darDeBajaDocente(numero(entrada, "ID del maestro a dar de baja"));
+                            System.out.println("Maestro dado de baja. Ya no se le pueden asignar cursos.");
+                            break;
+                        }
+                        case 17: {
+                            int idAlumno = numero(entrada, "ID del alumno");
+                            ciclo.vincularTutor(idAlumno, new Tutor(numero(entrada, "ID del tutor"),
+                                    texto(entrada, "Nombre"), texto(entrada, "Apellidos"),
+                                    LocalDate.parse(texto(entrada, "Nacimiento (AAAA-MM-DD)")),
+                                    texto(entrada, "Telefono (10 digitos)"), texto(entrada, "Direccion"),
+                                    texto(entrada, "Parentesco")));
+                            System.out.println("Tutor vinculado al alumno.");
+                            break;
+                        }
+                        case 18: {
+                            // POLIMORFISMO: una sola lista de Persona; cada objeto responde con su propia ficha.
+                            List<Persona> personas = new ArrayList<>(departamento.consultarDocentes());
+                            for (Estudiante e : ciclo.consultarEstudiantes()) {
+                                personas.add(e);
+                                personas.addAll(e.consultarTutores());
+                            }
+                            for (Persona persona : personas) {
+                                System.out.println(persona.consultarInformacion());
+                            }
+                            break;
+                        }
+                        case 19: {
+                            int idAlumno = numero(entrada, "ID del alumno");
+                            // POLIMORFISMO: una sola lista de Imprimible; la boleta y la constancia se formatean distinto.
+                            List<Imprimible> documentos = List.of(ciclo.generarBoleta(idAlumno),
+                                    ciclo.generarConstancia(idAlumno));
+                            for (Imprimible documento : documentos) {
+                                System.out.println(documento.formatearImpresion() + "\n");
+                            }
+                            break;
+                        }
                         default:
                             System.out.println("Opcion no valida.");
                     }

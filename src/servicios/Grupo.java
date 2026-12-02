@@ -5,6 +5,8 @@ import java.util.List;
 import java.util.Objects;
 import personas.Estudiante;
 
+/** Grupo escolar de un grado, letra y turno, con su plan de estudios y sus alumnos. */
+// AGREGACIÓN: los estudiantes y el programa educativo existen por sí solos; el grupo solo los reúne.
 public class Grupo {
     private final int idGrupo;
     private final char letra;
@@ -29,6 +31,11 @@ public class Grupo {
         this.programaEducativo = Objects.requireNonNull(programaEducativo, "El grupo necesita un programa educativo.");
     }
 
+    /**
+     * Inscribe un estudiante validando que no esté repetido y que haya cupo.
+     *
+     * @throws IllegalStateException si el grupo está lleno o bloqueado
+     */
     public void agregarEstudiante(Estudiante estudiante) {
         validarEditable();
         Objects.requireNonNull(estudiante, "El estudiante no puede ser nulo.");
@@ -43,6 +50,7 @@ public class Grupo {
         estudiantes.add(estudiante);
     }
 
+    /** si el estudiante ya estaba en el grupo y fue retirado retorna true */
     public boolean retirarEstudiante(int idEstudiante) {
         validarEditable();
         return estudiantes.removeIf(estudiante -> estudiante.getId() == idEstudiante);
