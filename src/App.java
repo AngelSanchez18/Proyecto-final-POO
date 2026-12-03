@@ -9,8 +9,11 @@ import java.util.List;
 import java.util.Scanner;
 import personas.Docente;
 import personas.Estudiante;
+import personas.Persona;
+import personas.Tutor;
 import servicios.*;
 
+/** Interfaz de consola del sistema de gestión escolar. */
 public class App {
     public static void main(String[] args) {
         Departamento departamento = new Departamento();

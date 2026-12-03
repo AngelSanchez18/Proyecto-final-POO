@@ -8,13 +8,13 @@ import personas.Estudiante;
 /** Grupo escolar de un grado, letra y turno, con su plan de estudios y sus alumnos. */
 // AGREGACIÓN: los estudiantes y el programa educativo existen por sí solos; el grupo solo los reúne.
 public class Grupo {
-    private final int idGrupo;
-    private final char letra;
-    private final Turno turno;
-    private final int capacidad;
-    private final ProgramaEducativo programaEducativo;
-    private final List<Estudiante> estudiantes = new ArrayList<>();
-    private boolean bloqueado;
+    protected final int idGrupo;
+    protected final char letra;
+    protected final Turno turno;
+    protected final int capacidad;
+    protected final ProgramaEducativo programaEducativo;
+    protected final List<Estudiante> estudiantes = new ArrayList<>();
+    protected boolean bloqueado;
 
     public Grupo(int idGrupo, char letra, int capacidad, ProgramaEducativo programaEducativo) {
         this(idGrupo, letra, capacidad, programaEducativo, Turno.MATUTINO);
@@ -50,7 +50,7 @@ public class Grupo {
         estudiantes.add(estudiante);
     }
 
-    /** si el estudiante ya estaba en el grupo y fue retirado retorna true */
+    /** @return {@code true} si el estudiante estaba en el grupo y fue retirado */
     public boolean retirarEstudiante(int idEstudiante) {
         validarEditable();
         return estudiantes.removeIf(estudiante -> estudiante.getId() == idEstudiante);

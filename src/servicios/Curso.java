@@ -4,10 +4,10 @@ package servicios;
 // CLASE ABSTRACTA: Define estructura común y obliga a las subclases a detallar su tipo de curso.
 // ENCAPSULACIÓN: atributos protected, accesibles solo mediante getters y setters.
 public abstract class Curso {
-    private int id;
-    private String nombre;
-    private int capacidad;
-    private boolean bloqueado;
+    protected int id;
+    protected String nombre;
+    protected int capacidad;
+    protected boolean bloqueado;
 
     protected Curso(int id, String nombre, int capacidad) {
         if (nombre == null || nombre.isBlank()) {
@@ -27,7 +27,6 @@ public abstract class Curso {
      * @return descripción del curso
      */
     // POLIMORFISMO: Materia y Taller sobreescriben este método con comportamiento propio.
-
     public abstract String describirCurso();
 
     public int getId() {

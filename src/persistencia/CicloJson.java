@@ -17,15 +17,20 @@ public final class CicloJson {
     private CicloJson() { }
 
     private record PersonaDatos(int id, String nombre, String apellidos, String fechaNacimiento,
-            String telefono, String direccion) {
+            String telefono, String direccion, Boolean activo) {
         static PersonaDatos de(Persona p) {
             return new PersonaDatos(p.getId(), p.getNombre(), p.getApellidos(),
-                    p.getFechaNacimiento().toString(), p.getTelefono(), p.getDireccion());
+                    p.getFechaNacimiento().toString(), p.getTelefono(), p.getDireccion(), p.isActivo());
+        }
+        /** Un archivo sin el campo "activo" (versión anterior) se interpreta como persona activa. */
+        boolean estaDeBaja() {
+            return Boolean.FALSE.equals(activo);
         }
     }
+    private record TutorDatos(PersonaDatos persona, String parentesco) { }
     private record MaestroDatos(PersonaDatos persona, String especialidad, String correo) { }
     private record AlumnoDatos(PersonaDatos persona, String matricula, String curp,
-            List<ResultadoDatos> calificaciones) { }
+            List<ResultadoDatos> calificaciones, List<TutorDatos> tutores) { }
     private record CursoDatos(int id, String tipo, String nombre, int capacidad, Integer idDocente) { }
     private record ResultadoDatos(int idCurso, String nombreCurso, Integer idDocente,
             String nombreDocente, Double nota, EstadoCalificacion estado) {
@@ -65,7 +70,9 @@ public final class CicloJson {
             for (Estudiante e : g.consultarEstudiantes()) {
                 List<ResultadoDatos> notas = ciclo.consultarCalificacionesRegistradas(e.getId()).stream()
                         .map(ResultadoDatos::de).toList();
-                alumnos.add(new AlumnoDatos(PersonaDatos.de(e), e.getMatricula(), e.getCurp(), notas));
+                List<TutorDatos> tutores = e.consultarTutores().stream()
+                        .map(t -> new TutorDatos(PersonaDatos.de(t), t.getParentesco())).toList();
+                alumnos.add(new AlumnoDatos(PersonaDatos.de(e), e.getMatricula(), e.getCurp(), notas, tutores));
             }
             grupos.add(new GrupoDatos(g.getIdGrupo(), g.getGrado(), String.valueOf(g.getLetra()),
                     g.getTurno(), g.getCapacidad(), cursos, alumnos));
@@ -124,8 +131,9 @@ public final class CicloJson {
                 }
                 for (AlumnoDatos e : g.alumnos) {
                     PersonaDatos p = e.persona;
-                    ciclo.inscribirEstudiante(g.id, new Estudiante(p.id, p.nombre, p.apellidos,
-                            LocalDate.parse(p.fechaNacimiento), p.telefono, p.direccion, e.matricula, e.curp));
+                    Estudiante estudiante = new Estudiante(p.id, p.nombre, p.apellidos,
+                            LocalDate.parse(p.fechaNacimiento), p.telefono, p.direccion, e.matricula, e.curp);
+                    ciclo.inscribirEstudiante(g.id, estudiante);
                     Set<Integer> cursosCalificados = new HashSet<>();
                     for (ResultadoDatos r : e.calificaciones) {
                         if (!cursosCalificados.add(r.idCurso)) {
@@ -133,7 +141,22 @@ public final class CicloJson {
                         }
                         ciclo.restaurarCalificacion(p.id, r.restaurar());
                     }
+                    if (e.tutores != null) {
+                        for (TutorDatos t : e.tutores) {
+                            PersonaDatos tp = t.persona;
+                            Tutor tutor = new Tutor(tp.id, tp.nombre, tp.apellidos, LocalDate.parse(tp.fechaNacimiento),
+                                    tp.telefono, tp.direccion, t.parentesco);
+                            if (tp.estaDeBaja()) tutor.darDeBaja();
+                            estudiante.agregarTutor(tutor);
+                        }
+                    }
+                    // La baja se aplica al final para poder restaurar sus calificaciones históricas.
+                    if (p.estaDeBaja()) estudiante.darDeBaja();
                 }
+            }
+            // Las bajas de docentes se aplican después de asignar, porque un docente de baja no recibe cursos.
+            for (MaestroDatos m : a.maestros) {
+                if (m.persona.estaDeBaja()) departamento.darDeBajaDocente(m.persona.id);
             }
             if (a.estado == EstadoCiclo.TERMINADO) {
                 Map<Integer, Boleta> finales = new LinkedHashMap<>();
