@@ -9,8 +9,7 @@
 - [Diagrama de Clases UML](#diagrama-de-clases-uml)
 - [Instrucciones de Compilación y Ejecución](#instrucciones-de-compilación-y-ejecución)
   - [Requisitos Previos](#requisitos-previos)
-  - [Pasos para Compilar y Ejecutar](#pasos-para-compilar-y-ejecución)
-  - [Probar las boletas desde JSON](#probar-las-boletas-desde-json)
+  - [Pasos para Compilar y Ejecutar](#pasos-para-compilar-y-ejecutar)
 - [Autores](#autores)
 
 ---
