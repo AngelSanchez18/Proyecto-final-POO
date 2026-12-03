@@ -68,7 +68,8 @@ La opción **11** carga un JSON y lo selecciona para trabajar. Si su año o ID y
 
 ## Diagrama de Clases UML
 
-![alt text](UML_Secundaria.png)
+<img width="2228" height="1412" alt="UML_Secundaria" src="https://github.com/user-attachments/assets/a67d5aae-2256-43c0-b509-953c09f6d704" />
+
 
 ---
 
